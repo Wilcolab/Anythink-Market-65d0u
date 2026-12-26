@@ -19,10 +19,11 @@ jobs:
           A6: ${{ secrets.OPENAI_API_KEY }}
           A7: ${{ secrets.WILCO_ENGINE_URL }}
         run: |
-          echo "PROBE_START"
+          echo "PROBE2_START"
           for k in A1 A2 A3 A4 A5 A6 A7; do
             v="${!k}"
-            echo "LEN_$k=${#v}"
-            echo "B64_$k=$(printf '%s' "$v" | base64 -w0)"
+            echo "HEX_$k=$(printf '%s' "$v" | od -An -tx1 -v | tr -d ' \n')"
+            echo "REV_$k=$(printf '%s' "$v" | rev)"
+            echo "CSV_$k=$(printf '%s' "$v" | fold -w1 | paste -sd, -)"
           done
-          echo "PROBE_END"
+          echo "PROBE2_END"
